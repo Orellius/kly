@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kly-sys",
+    "crates/kly-distill",
+    "crates/kly-core",
+    "crates/kly-mcp",
+    "crates/kly-cli",
+]
+
+[workspace.package]
+version = "0.3.2"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+aho-corasick = "1.1"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+futures = "0.3"
+glob = "0.3"
+htmd = "0.7"
+ignore = "0.4"
+libc = "0.2"
+memchr = "2.8"
+notify = "8"
+parking_lot = "0.12"
+regex = "1.11"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "gzip", "brotli", "deflate", "json", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+similar = "2.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "io-std", "io-util", "process", "net"] }
+url = "2.5"
+
+kly-sys = { path = "crates/kly-sys" }
+kly-distill = { path = "crates/kly-distill" }
+kly-core = { path = "crates/kly-core" }
+kly-mcp = { path = "crates/kly-mcp" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

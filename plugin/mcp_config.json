@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "toolbox": {
+      "command": "__KLY_BIN__",
+      "args": ["mcp"]
+    }
+  }
+}

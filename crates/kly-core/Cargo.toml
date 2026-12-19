@@ -1,0 +1,23 @@
+[package]
+name = "kly-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aho-corasick.workspace = true
+anyhow.workspace = true
+futures.workspace = true
+glob.workspace = true
+ignore.workspace = true
+libc.workspace = true
+kly-distill.workspace = true
+kly-sys.workspace = true
+memchr.workspace = true
+notify.workspace = true
+parking_lot.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+similar.workspace = true
+tokio.workspace = true

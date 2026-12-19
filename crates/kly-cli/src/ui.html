@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kly Local Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --border: #232938;
+      --text: #e6ebf5;
+      --muted: #8b95ab;
+      --accent: #4ade80;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .badge { font-size: 12px; color: var(--accent); border: 1px solid #1f3d2b; background: #0f2418; padding: 4px 10px; border-radius: 999px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .value { font-size: 28px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { color: var(--muted); font-weight: 500; }
+    code { font-family: "SF Mono", ui-monospace, Menlo, monospace; color: var(--blue); }
+    footer { margin-top: 24px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>kly Local Savings Dashboard</h1>
+      <span class="badge">127.0.0.1 only | Zero Telemetry</span>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <div class="label">LLM Turns Saved</div>
+        <div class="value" id="turns">0</div>
+        <div class="sub" id="calls">0 MCP calls / 0 commands</div>
+      </div>
+      <div class="card">
+        <div class="label">Context Trimmed</div>
+        <div class="value" id="trimmed">0 KB</div>
+        <div class="sub" id="ratio">0% reduction</div>
+      </div>
+      <div class="card">
+        <div class="label">In-Process Built-ins</div>
+        <div class="value" id="builtins">0</div>
+        <div class="sub" id="avgms">0 ms avg latency</div>
+      </div>
+      <div class="card">
+        <div class="label">Pipe Stalls Prevented</div>
+        <div class="value" id="orphans">0</div>
+        <div class="sub">150 ms orphan-pipe close</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Top Command Verbs (Zero Raw Arguments Stored)</div>
+      <table>
+        <thead><tr><th>Verb</th><th>Count</th></tr></thead>
+        <tbody id="verbs"><tr><td colspan="2">No data yet</td></tr></tbody>
+      </table>
+    </div>
+    <footer>Local metrics file: <code>~/Library/Logs/kly/metrics.jsonl</code> (disable with <code>KLY_NO_METRICS=1</code>)</footer>
+  </div>
+  <script>
+    const TOKEN = "__KLY_CSRF_TOKEN__";
+    async function refresh() {
+      const res = await fetch("/api/stats", { headers: { "X-Kly-Token": TOKEN } });
+      if (!res.ok) return;
+      const d = await res.json();
+      document.getElementById("turns").textContent = d.turns_saved;
+      document.getElementById("calls").textContent = `${d.total_calls} MCP calls / ${d.total_commands} commands`;
+      const kb = (d.bytes_trimmed / 1024).toFixed(1);
+      document.getElementById("trimmed").textContent = `${kb} KB`;
+      const pct = d.raw_bytes_total > 0 ? Math.round((d.bytes_trimmed / d.raw_bytes_total) * 100) : 0;
+      document.getElementById("ratio").textContent = `${pct}% context reduction`;
+      document.getElementById("builtins").textContent = d.builtin_calls;
+      const avg = d.total_calls > 0 ? Math.round(d.total_duration_ms / d.total_calls) : 0;
+      document.getElementById("avgms").textContent = `${avg} ms avg latency`;
+      document.getElementById("orphans").textContent = d.orphan_stalls_prevented;
+      const tbody = document.getElementById("verbs");
+      if (!d.top_verbs || d.top_verbs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2">No commands recorded yet</td></tr>';
+      } else {
+        tbody.innerHTML = d.top_verbs.map(([v, c]) => `<tr><td><code>${v}</code></td><td>${c}</td></tr>`).join("");
+      }
+    }
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

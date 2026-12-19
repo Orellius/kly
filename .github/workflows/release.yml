@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test and build release
+        run: |
+          cargo test --workspace --locked
+          cargo build --release --locked
+      - name: Package tarball and checksum
+        run: |
+          mkdir -p dist
+          cp target/release/kly dist/kly
+          cp -R plugin dist/plugin
+          tar -czf kly-macos-arm64.tar.gz -C dist kly plugin
+          shasum -a 256 kly-macos-arm64.tar.gz > SHA256SUMS.txt
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            kly-macos-arm64.tar.gz
+            SHA256SUMS.txt

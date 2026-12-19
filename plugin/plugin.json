@@ -1,0 +1,14 @@
+{
+  "name": "kly",
+  "displayName": "Kly",
+  "version": "0.3.2",
+  "description": "Agent-first macOS CLI toolbox (map, sym, du, rg, fd, jq, outline, slice, diff, fetch, batch) and 3-tool MCP server in Rust.",
+  "logo": "assets/logo.svg",
+  "author": "Orel",
+  "repository": "https://github.com/Orellius/kly",
+  "suggestedPrompts": [
+    "Run kly doctor to verify MCP schema, orphan-pipe guard, and M4 Max speed",
+    "Batch inspect this repository structure, symbols, and git status in one run_batch call",
+    "Fetch and distill a documentation URL into a line-numbered map under 8.8 KB"
+  ]
+}
