@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 (2026-12-19)
+
+### Security
+- Updated `serde_json` and `serde` to resolve `RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`, and yanked `serde` `1.0.229`.
+
 ## 0.3.2 (2026-12-17)
 
 ### Changed
